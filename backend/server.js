@@ -54,6 +54,23 @@ app.post("/employees", async (req, res) => {
   }
 });
 
+// Search
+app.get("/employees/search", async (req, res) => {
+  try {
+    const { name, department } = req.query;
+    let query = {};
+
+    if (name) query.fullName = { $regex: name, $options: "i" };
+    if (department) query.department = department;
+
+    const result = await Employee.find(query);
+    res.status(200).json(result);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+
 // Get All
 app.get("/employees", async (req, res) => {
   try {
@@ -96,22 +113,6 @@ app.delete("/employees/:id", async (req, res) => {
     const emp = await Employee.findByIdAndDelete(req.params.id);
     if (!emp) return res.status(404).json({ message: "Not found" });
     res.status(200).json({ message: "Deleted successfully" });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-// Search
-app.get("/employees/search", async (req, res) => {
-  try {
-    const { name, department } = req.query;
-    let query = {};
-
-    if (name) query.fullName = { $regex: name, $options: "i" };
-    if (department) query.department = department;
-
-    const result = await Employee.find(query);
-    res.status(200).json(result);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
